@@ -35,6 +35,9 @@ Standard sind 10 Minuten, einstellbar von 5 bis 120 Minuten in den Optionen der 
     pip install -r requirements_test.txt
     pytest
 
+Meldet pytest einen Fehler zu `habluetooth`, passt dessen Version nicht zum installierten Home
+Assistant. Die passende Installation steht in `.github/workflows/validate.yml`.
+
 Die Tests verwenden einen Nachbau der Seite vom 27.12.2026 und rufen die echte Seite nicht ab.
 
 ## Datenquelle
