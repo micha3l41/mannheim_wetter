@@ -1,0 +1,15 @@
+{
+  "domain": "mannheim_wetter",
+  "name": "Mannheim-Wetter",
+  "codeowners": [
+    "@micha3l41"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/micha3l41/mannheim_wetter",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/micha3l41/mannheim_wetter/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
