@@ -1,0 +1,104 @@
+from datetime import timedelta
+
+import pytest
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+from custom_components.mannheim_wetter.const import DOMAIN, URL
+from custom_components.mannheim_wetter.parser import ParseError, _minutes, decode, parse
+from custom_components.mannheim_wetter.sensor import SENSORS
+
+from .page import RAW
+
+
+@pytest.fixture(autouse=True)
+def _on(enable_custom_integrations):
+    yield
+
+
+def test_parser():
+    d = parse(decode(RAW))
+    v = d.values
+    assert {s.key for s in SENSORS} == set(v)
+    assert not [k for k, x in v.items() if x is None]
+    assert (
+        v["temperatur"] == 4.6
+        and v["temperatur_min"] == 4.5
+        and v["temperatur_max"] == 8.9
+        and v["temperatur_mittel"] == 7.2
+    )
+    assert (
+        v["luftdruck"] == 1020
+        and v["luftdruck_tendenz_3h"] == -0.6
+        and v["luftdruck_tendenz_24h"] == 0
+    )
+    assert v["windboeen_max"] == 17.7 and d.attributes["windboeen_max"] == {
+        "uhrzeit": "13:50",
+        "beaufort": 3,
+        "richtung": "W-SW",
+    }
+    assert v["messzeit"].isoformat() == "2026-12-27T21:50:00+01:00"
+    assert (
+        v["mondphase"] == -80
+        and v["regentage_jahr"] == 271
+        and v["regen_monat_vorjahr"] == 16.2
+    )
+    assert (
+        v["sonnenschein_tag"] == 35
+        and v["sonnenschein_1h"] == 0
+        and v["schneefallgrenze"] == 680
+    )
+
+
+def test_edge():
+    assert (
+        _minutes("2 h 35 min") == 155
+        and _minutes("2:35 h") == 155
+        and _minutes("95 min.") == 95
+    )
+    with pytest.raises(ParseError):
+        parse("<html>Wartung</html>")
+    d = parse(decode(RAW.replace(b"4.6\xb0C", b"---\xb0C").replace(b"(-1h", b"(-2h")))
+    assert d.values["temperatur"] is None and d.values["temperatur_min"] == 4.5
+    assert d.values["messzeit"].utcoffset() == timedelta(hours=2)
+
+
+async def test_ha(hass, aioclient_mock):
+    aioclient_mock.get(URL, status=500)
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    r = await hass.config_entries.flow.async_configure(
+        r["flow_id"], {"scan_interval_minutes": 10}
+    )
+    assert r["errors"] == {"base": "cannot_connect"}
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(URL, content=RAW)
+    r = await hass.config_entries.flow.async_configure(
+        r["flow_id"], {"scan_interval_minutes": 10}
+    )
+    await hass.async_block_till_done()
+    assert r["type"] == "create_entry"
+    e = r["result"]
+    st = hass.states.async_all("sensor")
+    assert len(
+        er.async_entries_for_config_entry(er.async_get(hass), e.entry_id)
+    ) == len(SENSORS)
+    assert len(st) == len(SENSORS) - 3
+    assert not [s for s in st if s.state in ("unknown", "unavailable")]
+    T = "sensor.mannheim_wetter_temperatur"
+    assert hass.states.get(T).state == "4.6"
+    for status, exp in ((503, "unavailable"), (200, "4.6")):
+        aioclient_mock.clear_requests()
+        aioclient_mock.get(URL, status=status, content=RAW)
+        async_fire_time_changed(
+            hass, dt_util.utcnow() + timedelta(minutes=11 if status == 503 else 25)
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert hass.states.get(T).state == exp
+    r = await hass.config_entries.options.async_init(e.entry_id)
+    await hass.config_entries.options.async_configure(
+        r["flow_id"], {"scan_interval_minutes": 15}
+    )
+    await hass.async_block_till_done()
+    assert e.runtime_data.update_interval == timedelta(minutes=15)
+    assert await hass.config_entries.async_unload(e.entry_id)

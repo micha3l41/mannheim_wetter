@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mannheim-Wetter",
+        "description": "Liest die Messwerte von aktuell.mannheim-wetter.info. Der Betreiber aktualisiert seine Daten etwa alle 10 Minuten.",
+        "data": {
+          "scan_interval_minutes": "Abrufintervall"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Seite ist nicht erreichbar.",
+      "invalid_page": "Auf der Seite wurden keine Messwerte gefunden."
+    },
+    "abort": {
+      "single_instance_allowed": "Mannheim-Wetter ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mannheim-Wetter",
+        "data": {
+          "scan_interval_minutes": "Abrufintervall"
+        }
+      }
+    }
+  }
+}

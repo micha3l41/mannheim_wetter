@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mannheim-Wetter",
+        "description": "Reads the measurements from aktuell.mannheim-wetter.info. The operator updates the data about every 10 minutes.",
+        "data": {
+          "scan_interval_minutes": "Polling interval"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The page cannot be reached.",
+      "invalid_page": "No measurements were found on the page."
+    },
+    "abort": {
+      "single_instance_allowed": "Mannheim-Wetter is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mannheim-Wetter",
+        "data": {
+          "scan_interval_minutes": "Polling interval"
+        }
+      }
+    }
+  }
+}
