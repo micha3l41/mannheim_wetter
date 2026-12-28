@@ -1,8 +1,7 @@
 # Mannheim-Wetter für Home Assistant
 
-Liest die Messwerte der Wetterstation Mannheim-Seckenheim von
-[aktuell.mannheim-wetter.info](https://aktuell.mannheim-wetter.info) und legt sie als Sensoren an.
-Kein offizielles Angebot des Seitenbetreibers.
+Liest die Messwerte von der HTML-Seite einer Wetterstation, legt 93 Sensoren an und bringt eine
+animierte Dashboard-Karte mit. Die Adresse der Seite gibst du bei der Einrichtung an.
 
 ![Vorschau der Karte bei Nacht, Sommertag, Dämmerung und Regen, mit Testwerten](docs/vorschau.jpg)
 
@@ -11,9 +10,18 @@ Kein offizielles Angebot des Seitenbetreibers.
 2. `https://github.com/micha3l41/mannheim_wetter` eintragen, Typ "Integration".
 3. "Mannheim-Wetter" suchen, herunterladen und Home Assistant neu starten.
 4. Einstellungen -> Geräte & Dienste -> Integration hinzufügen -> "Mannheim-Wetter".
+5. Adresse der Wetterseite eintragen. Die Integration prüft sofort, ob sie dort Messwerte findet.
 
 Wer die Integration schon von Hand kopiert hat, lädt sie einfach über HACS herunter. Die
 Einrichtung bleibt erhalten.
+
+## Adresse der Wetterseite
+Ändern lässt sie sich über das Menü der Integration -> "Neu konfigurieren". Sensoren und Verlauf
+bleiben erhalten. Beim Update von 1.0 oder 1.1 wird die bisherige Adresse übernommen.
+
+Gelesen werden Seiten mit einer deutschen Wertetabelle, deren Zeilen eine graue Beschriftung wie
+"Temperatur Außen mit Belüftung", "Luftdruck" oder "Niederschlag" tragen. Seiten mit anderem Aufbau
+werden bei der Einrichtung abgelehnt.
 
 ## Dashboard (ab 1.1.0)
 Die Karte "Mannheim-Wetter" ist enthalten und wird automatisch geladen, eine Ressource muss nicht
@@ -66,7 +74,10 @@ Die Tests verwenden einen Nachbau der Seite vom 27.12.2026 und rufen die echte S
 Die Karte enthält die Schrift Sofia Sans Semi Condensed unter der SIL Open Font License 1.1, siehe
 `custom_components/mannheim_wetter/www/OFL.txt`.
 
-## Datenquelle
-Alle Daten stammen von [mannheim-wetter.info](https://www.mannheim-wetter.info). Der Betreiber
-verlangt beim Einbinden auf einer Homepage eine Quellenangabe und behält sich vor, die Übernahme
-der Werte zu untersagen (siehe [Service-Seite](https://www.mannheim-wetter.info/xml/)).
+## Nutzung der Daten
+Die Messwerte gehören dem Betreiber der eingetragenen Seite. Beachte dessen Nutzungsbedingungen und
+nenne die Quelle, wenn du die Werte veröffentlichst. Den Namen der Seite zeigt jeder Sensor im
+Attribut "attribution".
+
+## Lizenz
+MIT, siehe `LICENSE`. Die eingebettete Schrift steht unter der SIL Open Font License 1.1.

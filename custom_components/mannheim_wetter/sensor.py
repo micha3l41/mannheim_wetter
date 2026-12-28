@@ -4,12 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass as DC,
-    SensorEntity,
-    SensorEntityDescription as Desc,
-    SensorStateClass as SC,
-)
+from homeassistant.components.sensor import SensorDeviceClass as DC
+from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntityDescription as Desc
+from homeassistant.components.sensor import SensorStateClass as SC
 from homeassistant.const import (
     DEGREE,
     PERCENTAGE,
@@ -26,8 +24,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from yarl import URL
 
-from .const import ATTRIBUTION, DOMAIN, URL
+from .const import DOMAIN
 from .coordinator import MannheimWetterConfigEntry, MannheimWetterCoordinator
 
 PARALLEL_UPDATES = 0
@@ -254,7 +253,6 @@ class MannheimWetterSensor(CoordinatorEntity[MannheimWetterCoordinator], SensorE
     """Ein einzelner Wert der Seite."""
 
     _attr_has_entity_name = True
-    _attr_attribution = ATTRIBUTION
 
     def __init__(
         self, coordinator: MannheimWetterCoordinator, description: Desc
@@ -263,13 +261,15 @@ class MannheimWetterSensor(CoordinatorEntity[MannheimWetterCoordinator], SensorE
         self.entity_description = description
         entry_id = coordinator.config_entry.entry_id
         self._attr_unique_id = f"{entry_id}_{description.key}"
+        self._attr_attribution = f"Daten von {URL(coordinator.url).host}"
+        station = coordinator.data.attributes.get("messzeit", {}).get("station")
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
             name="Mannheim-Wetter",
-            manufacturer="mannheim-wetter.info",
-            model="Wetterstation Mannheim-Seckenheim",
+            manufacturer=None,
+            model=f"Wetterstation {station}" if station else "Wetterstation",
             entry_type=DeviceEntryType.SERVICE,
-            configuration_url=URL,
+            configuration_url=coordinator.url,
         )
 
     @property

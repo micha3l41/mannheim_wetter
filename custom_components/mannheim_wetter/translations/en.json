@@ -3,18 +3,34 @@
     "step": {
       "user": {
         "title": "Mannheim-Wetter",
-        "description": "Reads the measurements from aktuell.mannheim-wetter.info. The operator updates the data about every 10 minutes.",
+        "description": "Reads the measurements from the HTML page of a weather station.",
         "data": {
+          "url": "Address of the weather page",
           "scan_interval_minutes": "Polling interval"
+        },
+        "data_description": {
+          "url": "Full web address of the page with the table of values"
+        }
+      },
+      "reconfigure": {
+        "title": "Mannheim-Wetter",
+        "description": "Enter the new address. Your sensors and their history are kept.",
+        "data": {
+          "url": "Address of the weather page"
+        },
+        "data_description": {
+          "url": "Full web address of the page with the table of values"
         }
       }
     },
     "error": {
       "cannot_connect": "The page cannot be reached.",
-      "invalid_page": "No measurements were found on the page."
+      "invalid_page": "No measurements were found on the page.",
+      "invalid_url": "This is not a valid web address."
     },
     "abort": {
-      "single_instance_allowed": "Mannheim-Wetter is already configured."
+      "single_instance_allowed": "Mannheim-Wetter is already configured.",
+      "reconfigure_successful": "The address has been saved."
     }
   },
   "options": {

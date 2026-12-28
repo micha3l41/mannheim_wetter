@@ -38,7 +38,7 @@ def tab(n, rows):
 B = '<font size="-4">({}Bft)</font>'
 HTML = (
     '<!-- x -->\r\n<head><script>var a="<td>1</td>";</script></head><body><a>x</a></script><table>'
-    '<tr><td colspan="9"><b>Wetterübersicht - Mannheim-Seckenheim &nbsp &nbsp 96 m über NN</b></td></tr>'
+    '<tr><td colspan="9"><b>Wetterübersicht - Musterstadt &nbsp &nbsp 96 m über NN</b></td></tr>'
     + one("Datum", "Sonntag, 27. Dezember 2026")
     + one("Zeit", '21:50 <font size="3">(-1h \r\n        =UTC-Zeit)</font>')
     + one("Zustand", 'dunkel <font size="3">(0%)</font>')

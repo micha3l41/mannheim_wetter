@@ -1,4 +1,4 @@
-"""Liest die Messwerte aus dem HTML von aktuell.mannheim-wetter.info.
+"""Liest die Messwerte aus der HTML-Seite einer Wetterstation.
 
 Ohne Home-Assistant-Abhängigkeiten. Jede Hauptzeile der Seite beginnt mit
 einer Zelle in grauer Schrift (Beschriftung). Alle folgenden Zellen gehören
@@ -7,10 +7,10 @@ bis zur nächsten grauen Beschriftung zu diesem Abschnitt.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from html.parser import HTMLParser
-import re
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -324,7 +324,7 @@ def parse(html: str) -> WeatherData:
     values["sonnenschein_tag"] = _minutes(today.partition("seit")[0])
     values["sonnenschein_1h"] = _minutes(last_hour.partition(":")[2])
 
-    # Freitext unter der Tabelle
+    # Freitext über und unter der Tabelle
     text = "\n".join(_clean(line) for line in "".join(parser.text).split("\n"))
     for key, pattern in (
         ("schneefallgrenze", r"Schneefallgrenze:\s*([-\d.,]+)\s*m"),
@@ -332,6 +332,9 @@ def parse(html: str) -> WeatherData:
     ):
         match = re.search(pattern, text)
         values[key] = _number(match[1]) if match else None
+    # "Wetterübersicht - Musterstadt 96 m über NN"
+    if match := re.search(r"Wetterübersicht\s*-\s*([^\n]+?)\s+(\d+)\s*m über", text):
+        data.attributes["messzeit"] = {"station": match[1], "hoehe_m": int(match[2])}
     match = re.search(r"Sichtweite:\s*([^\n]+)", text)
     values["sichtweite"] = match[1].strip() if match else None
 
