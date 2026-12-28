@@ -152,7 +152,9 @@ async def test_url(hass, aioclient_mock):
     assert state.attributes["station"] == "Musterstadt"
     assert state.attributes["hoehe_m"] == 96
 
-    flow = await entry.start_reconfigure_flow(hass)
+    flow = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
     flow = await hass.config_entries.flow.async_configure(
         flow["flow_id"], {"url": "http://neu.example/wetter.html"}
     )
