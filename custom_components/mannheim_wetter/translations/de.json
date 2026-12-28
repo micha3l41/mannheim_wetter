@@ -3,18 +3,34 @@
     "step": {
       "user": {
         "title": "Mannheim-Wetter",
-        "description": "Liest die Messwerte von aktuell.mannheim-wetter.info. Der Betreiber aktualisiert seine Daten etwa alle 10 Minuten.",
+        "description": "Liest die Messwerte von der HTML-Seite einer Wetterstation.",
         "data": {
+          "url": "Adresse der Wetterseite",
           "scan_interval_minutes": "Abrufintervall"
+        },
+        "data_description": {
+          "url": "Vollständige Webadresse der Seite mit der Wertetabelle"
+        }
+      },
+      "reconfigure": {
+        "title": "Mannheim-Wetter",
+        "description": "Trage die neue Adresse ein. Deine Sensoren und ihr Verlauf bleiben erhalten.",
+        "data": {
+          "url": "Adresse der Wetterseite"
+        },
+        "data_description": {
+          "url": "Vollständige Webadresse der Seite mit der Wertetabelle"
         }
       }
     },
     "error": {
       "cannot_connect": "Die Seite ist nicht erreichbar.",
-      "invalid_page": "Auf der Seite wurden keine Messwerte gefunden."
+      "invalid_page": "Auf der Seite wurden keine Messwerte gefunden.",
+      "invalid_url": "Das ist keine gültige Webadresse."
     },
     "abort": {
-      "single_instance_allowed": "Mannheim-Wetter ist bereits eingerichtet."
+      "single_instance_allowed": "Mannheim-Wetter ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Adresse wurde gespeichert."
     }
   },
   "options": {

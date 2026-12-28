@@ -2,16 +2,23 @@ from datetime import timedelta
 
 import pytest
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
-from custom_components.mannheim_wetter.const import CARD_URL, DOMAIN, URL
+from custom_components.mannheim_wetter.const import CARD_URL, DOMAIN
 from custom_components.mannheim_wetter.parser import ParseError, _minutes, decode, parse
 from custom_components.mannheim_wetter.sensor import SENSORS
 
 from .page import RAW
+
+URL = "https://wetter.example/"
 
 
 @pytest.fixture(autouse=True)
@@ -70,13 +77,13 @@ async def test_ha(hass, aioclient_mock):
     aioclient_mock.get(URL, status=500)
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     r = await hass.config_entries.flow.async_configure(
-        r["flow_id"], {"scan_interval_minutes": 10}
+        r["flow_id"], {"url": URL, "scan_interval_minutes": 10}
     )
     assert r["errors"] == {"base": "cannot_connect"}
     aioclient_mock.clear_requests()
     aioclient_mock.get(URL, content=RAW)
     r = await hass.config_entries.flow.async_configure(
-        r["flow_id"], {"scan_interval_minutes": 10}
+        r["flow_id"], {"url": URL, "scan_interval_minutes": 10}
     )
     await hass.async_block_till_done()
     assert r["type"] == "create_entry"
@@ -116,3 +123,67 @@ async def test_card(hass, hass_client_no_auth):
     assert response.status == 200
     assert "javascript" in response.headers["Content-Type"]
     assert "mannheim-wetter-card" in await response.text()
+
+
+async def test_url(hass, aioclient_mock):
+    """Eingabe prüfen, Quelle anzeigen, Adresse später ändern."""
+    aioclient_mock.get(URL, content=RAW)
+    aioclient_mock.get("https://leer.example/", text="<html>Wartung</html>")
+    aioclient_mock.get("http://neu.example/wetter.html", content=RAW)
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    for text, errors in (
+        ("ftp://wetter.example", {"url": "invalid_url"}),
+        ("https://", {"url": "invalid_url"}),
+        ("leer.example", {"base": "invalid_page"}),
+    ):
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"url": text, "scan_interval_minutes": 10}
+        )
+        assert flow["errors"] == errors, text
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"url": " wetter.example ", "scan_interval_minutes": 10}
+    )
+    await hass.async_block_till_done()
+    entry = flow["result"]
+    assert entry.data == {"url": URL.rstrip("/")}
+    assert entry.options == {"scan_interval_minutes": 10}
+    state = hass.states.get("sensor.mannheim_wetter_messzeitpunkt")
+    assert state.attributes["attribution"] == "Daten von wetter.example"
+    assert state.attributes["station"] == "Musterstadt"
+    assert state.attributes["hoehe_m"] == 96
+
+    flow = await entry.start_reconfigure_flow(hass)
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"url": "http://neu.example/wetter.html"}
+    )
+    await hass.async_block_till_done()
+    assert flow["reason"] == "reconfigure_successful"
+    state = hass.states.get("sensor.mannheim_wetter_temperatur")
+    assert state.attributes["attribution"] == "Daten von neu.example"
+
+
+@pytest.mark.parametrize("known", [True, False])
+async def test_migration(hass, aioclient_mock, known):
+    """Einträge von 1.0 und 1.1 übernehmen die Adresse vom Gerät."""
+    aioclient_mock.get(URL, content=RAW)
+    entry = MockConfigEntry(domain=DOMAIN, version=1, minor_version=1)
+    entry.add_to_hass(hass)
+    if known:
+        dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, entry.entry_id)},
+            configuration_url=URL,
+            manufacturer="alt",
+        )
+    assert await hass.config_entries.async_setup(entry.entry_id) is known
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    if known:
+        assert entry.data == {"url": URL}
+        (device,) = dr.async_entries_for_config_entry(
+            dr.async_get(hass), entry.entry_id
+        )
+        assert device.manufacturer is None
+        assert device.model == "Wetterstation Musterstadt"
+    else:
+        assert entry.state is ConfigEntryState.SETUP_ERROR
