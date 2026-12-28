@@ -32,8 +32,8 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -r requirements_test.txt
-      # habluetooth in der Version, die zum installierten Home Assistant gehört
+      # Versionen, die zum installierten Home Assistant gehören
       - run: |
           HA=$(python -c "import homeassistant; print(homeassistant.__path__[0])")
-          pip install -c "$HA/package_constraints.txt" habluetooth
+          pip install -c "$HA/package_constraints.txt" habluetooth home-assistant-frontend
       - run: pytest

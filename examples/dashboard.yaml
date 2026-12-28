@@ -1,0 +1,97 @@
+# Dashboard "Mannheim-Wetter"
+# Benötigt die Integration mannheim_wetter ab 1.1.0, die Karte ist darin enthalten.
+title: Mannheim-Wetter
+views:
+  - title: Wetter
+    path: wetter
+    icon: mdi:weather-partly-cloudy
+    type: panel
+    cards:
+      - type: custom:mannheim-wetter-card
+        # theme: auto        # auto (nach Sonnenstand), hell oder dunkel
+        # prefix: sensor.mannheim_wetter_   # nur bei umbenannten Sensoren
+
+  - title: Langzeit
+    path: langzeit
+    icon: mdi:chart-line
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatur, 30 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_temperatur
+                name: Außen
+            days_to_show: 30
+            period: day
+            chart_type: line
+            stat_types: [min, mean, max]
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bodennah, 7 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_temperatur_5_cm
+                name: 5 cm über Boden
+              - entity: sensor.mannheim_wetter_temperatur_10_cm
+                name: 10 cm im Boden
+            days_to_show: 7
+            period: hour
+            chart_type: line
+            stat_types: [mean]
+      - type: grid
+        cards:
+          - type: heading
+            heading: Niederschlag je Tag, 30 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_niederschlag_heute
+                name: Niederschlag
+            days_to_show: 30
+            period: day
+            chart_type: bar
+            stat_types: [change]
+            hide_legend: true
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sonnenschein je Tag, 30 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_sonnenschein_heute
+                name: Sonnenschein
+            days_to_show: 30
+            period: day
+            chart_type: bar
+            stat_types: [change]
+            hide_legend: true
+      - type: grid
+        cards:
+          - type: heading
+            heading: Luftdruck, 30 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_luftdruck
+                name: Luftdruck
+            days_to_show: 30
+            period: day
+            chart_type: line
+            stat_types: [mean]
+            hide_legend: true
+      - type: grid
+        cards:
+          - type: heading
+            heading: Stärkste Böe je Tag, 30 Tage
+          - type: statistics-graph
+            entities:
+              - entity: sensor.mannheim_wetter_windboen
+                name: Böen
+            days_to_show: 30
+            period: day
+            chart_type: bar
+            stat_types: [max]
+            hide_legend: true

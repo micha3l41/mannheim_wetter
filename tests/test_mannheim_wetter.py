@@ -1,11 +1,13 @@
 from datetime import timedelta
 
 import pytest
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.mannheim_wetter.const import DOMAIN, URL
+from custom_components.mannheim_wetter.const import CARD_URL, DOMAIN, URL
 from custom_components.mannheim_wetter.parser import ParseError, _minutes, decode, parse
 from custom_components.mannheim_wetter.sensor import SENSORS
 
@@ -102,3 +104,15 @@ async def test_ha(hass, aioclient_mock):
     await hass.async_block_till_done()
     assert e.runtime_data.update_interval == timedelta(minutes=15)
     assert await hass.config_entries.async_unload(e.entry_id)
+
+
+async def test_card(hass, hass_client_no_auth):
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    urls = [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if CARD_URL in u]
+    assert len(urls) == 1 and "?v=" in urls[0]
+    client = await hass_client_no_auth()
+    response = await client.get(urls[0])
+    assert response.status == 200
+    assert "javascript" in response.headers["Content-Type"]
+    assert "mannheim-wetter-card" in await response.text()
